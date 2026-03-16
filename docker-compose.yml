@@ -1,0 +1,53 @@
+
+version: '3.8'
+
+services:
+  # ── Backend (Node.js / Express) ──────────────────────────────
+  backend:
+    build: ./backend
+    container_name: securecare-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      mongo:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - securecare-net
+
+  # ── Frontend (React / Nginx) ─────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: securecare-frontend
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - securecare-net
+
+  # ── Database (MongoDB) ───────────────────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: securecare-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+    networks:
+      - securecare-net
+
+# ── Volumes ────────────────────────────────────────────────────
+volumes:
+  mongo-data:
+    
+
+networks:
+  securecare-net:
+    driver: bridge
